@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import ReactMarkdown from 'react-markdown';
+import ReactMarkdown, { defaultUrlTransform } from 'react-markdown';
 import rehypeRaw from 'rehype-raw';
 import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 import styled from '@emotion/styled';
@@ -162,13 +162,25 @@ const ModalImage = styled.img`
   box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
 `;
 
-// 设置schema以允许HTML标签和样式
+// 设置schema以允许HTML标签和样式，并允许本地上传产生的 data: 图片地址
 const schema = {
   ...defaultSchema,
   attributes: {
     ...defaultSchema.attributes,
     '*': [...(defaultSchema.attributes?.['*'] || []), 'style', 'className']
+  },
+  protocols: {
+    ...defaultSchema.protocols,
+    src: [...(defaultSchema.protocols?.src || ['http', 'https']), 'data']
   }
+};
+
+// react-markdown 默认会过滤掉 data: 协议，导致本地上传的 base64 图片无法显示
+const urlTransform = (url: string) => {
+  if (url.startsWith('data:image/')) {
+    return url;
+  }
+  return defaultUrlTransform(url);
 };
 
 // 转换链接地址，添加协议前缀
@@ -198,6 +210,7 @@ const Preview: React.FC = () => {
     <>
       <PreviewContainer>
         <ReactMarkdown
+          urlTransform={urlTransform}
           rehypePlugins={[
             rehypeRaw, 
             [rehypeSanitize, schema]

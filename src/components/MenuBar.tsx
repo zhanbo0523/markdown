@@ -23,8 +23,11 @@ const MenuBarContainer = styled.div`
   background-color: #f6f8fa;
   border-bottom: 1px solid #e1e4e8;
   padding: 8px 16px;
-  overflow-x: auto;
   flex-wrap: wrap;
+  /* 避免 overflow 裁剪按钮下方的工具提示；换行已由 flex-wrap 处理 */
+  overflow: visible;
+  position: relative;
+  z-index: 20;
 `;
 
 // 工具按钮组样式
@@ -67,11 +70,13 @@ const ToolButton = styled.button`
 // 工具提示样式
 const Tooltip = styled.span`
   position: relative;
+  display: inline-flex;
+  align-items: center;
   
   &:hover::after {
     content: attr(data-tip);
     position: absolute;
-    bottom: -30px;
+    top: calc(100% + 6px);
     left: 50%;
     transform: translateX(-50%);
     background-color: #24292e;
@@ -79,8 +84,10 @@ const Tooltip = styled.span`
     padding: 4px 8px;
     border-radius: 4px;
     font-size: 12px;
+    line-height: 1.4;
     white-space: nowrap;
-    z-index: 10;
+    z-index: 100;
+    pointer-events: none;
   }
 `;
 
