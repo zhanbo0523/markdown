@@ -316,4 +316,4 @@ const Tooltip = styled.span`
 
 ## 📄 许可证
 
-MIT
+本项目使用 [MIT](LICENSE) 许可证。
